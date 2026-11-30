@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Pending approvals', ~{::section})}">
+<section>
+    <h1>Pending approvals</h1>
+    <p th:if="${pending.isEmpty()}">No steps are ready for your department.</p>
+    <article th:each="step : ${pending}">
+        <h2 th:text="|Request #${step.requestId} · Step ${step.stepOrder}|">Request</h2>
+        <p th:text="|${step.studentName} (${step.rollNo}) · ${step.departmentCode}|"></p>
+        <p th:text="${step.reason}"></p>
+        <form method="post" data-api th:action="@{/api/approvals/{id}/approve(id=${step.id})}">
+            <label>Remark (required to reject)
+                <textarea name="remark" rows="2" maxlength="1000"></textarea>
+            </label>
+            <button type="submit">Approve</button>
+            <button type="submit" th:formaction="@{/api/approvals/{id}/reject(id=${step.id})}"
+                    data-requires-remark>Reject</button>
+        </form>
+    </article>
+</section>
+</html>

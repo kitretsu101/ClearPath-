@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Register', ~{::section})}">
+<section>
+    <h1>Register as a student</h1>
+    <form method="post" data-api th:action="@{/api/auth/register}" th:attr="data-next=@{/login}">
+        <label>Full name <input name="fullName" autocomplete="name" maxlength="255" required></label>
+        <label>Email <input name="email" type="email" autocomplete="email" maxlength="255" required></label>
+        <label>Roll number <input name="rollNo" maxlength="255" required></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password"
+                               minlength="8" maxlength="72" required></label>
+        <label>Student type
+            <select name="studentType" required>
+                <option value="">Choose a type</option>
+                <option value="RESIDENT">Resident</option>
+                <option value="NON_RESIDENT">Non-resident</option>
+            </select>
+        </label>
+        <button type="submit">Register</button>
+    </form>
+</section>
+</html>

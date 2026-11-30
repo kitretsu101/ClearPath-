@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My requests', ~{::div#content})}">
+<div id="content">
+    <h1>My clearance requests</h1>
+    <section aria-labelledby="new-request">
+        <h2 id="new-request">New request</h2>
+        <form method="post" data-api th:action="@{/api/requests}">
+            <label>Reason <textarea name="reason" rows="3" maxlength="1000" required></textarea></label>
+            <button type="submit">Submit request</button>
+        </form>
+    </section>
+    <section aria-labelledby="history">
+        <h2 id="history">Request history</h2>
+        <p th:if="${requests.isEmpty()}">You have no clearance requests yet.</p>
+        <article th:each="request : ${requests}">
+            <h3 th:text="|Request #${request.id} · ${request.status}|">Request</h3>
+            <p th:text="${request.reason}"></p>
+            <p>Submitted <time th:datetime="${request.submittedAt}" th:text="${request.submittedAt}"></time></p>
+            <p th:if="${request.completedAt != null}">
+                Closed <time th:datetime="${request.completedAt}" th:text="${request.completedAt}"></time>
+            </p>
+            <ol>
+                <li th:each="step : ${request.steps}">
+                    <span th:text="|${step.departmentName} · ${step.status}|">Approval step</span>
+                    <ul th:if="${!step.remarks.isEmpty()}">
+                        <li th:each="remark : ${step.remarks}" th:text="${remark.message}"></li>
+                    </ul>
+                </li>
+            </ol>
+            <details th:if="${request.status.name() == 'SUBMITTED'}">
+                <summary>Edit or cancel</summary>
+                <form method="post" data-api data-method="PUT" th:action="@{/api/requests/{id}(id=${request.id})}">
+                    <label>Reason <textarea name="reason" rows="3" maxlength="1000" required
+                                            th:text="${request.reason}"></textarea></label>
+                    <button type="submit">Save reason</button>
+                </form>
+                <form method="post" data-api data-method="DELETE" th:action="@{/api/requests/{id}(id=${request.id})}">
+                    <button type="submit">Cancel request</button>
+                </form>
+            </details>
+        </article>
+    </section>
+</div>
+</html>
